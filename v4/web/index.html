@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>校园网控制台</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<svg class="sprite" aria-hidden="true">
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3.5 10.4 12 3.6l8.5 6.8V20a1 1 0 0 1-1 1h-5v-6h-5v6h-5a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.7 12h16.6M12 3.5c2.3 2.4 3.4 5.3 3.4 8.5S14.3 18.1 12 20.5c-2.3-2.4-3.4-5.3-3.4-8.5S9.7 5.9 12 3.5z"/></symbol>
+  <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M3.2 8.6a13 13 0 0 1 17.6 0M6.2 12a8.6 8.6 0 0 1 11.6 0M9.3 15.4a4.1 4.1 0 0 1 5.4 0"/><circle cx="12" cy="19" r="1.2" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-2.8 2.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6v.2h-4V21a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1L4.2 17l.1-.1a1.7 1.7 0 0 0 .3-1.9A1.7 1.7 0 0 0 3 14H2.8v-4H3a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9L4.2 7 7 4.2l.1.1a1.7 1.7 0 0 0 1.9.3A1.7 1.7 0 0 0 10 3V2.8h4V3a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1L19.8 7l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.6 1h.2v4H21a1.7 1.7 0 0 0-1.6 1z"/></symbol>
+  <symbol id="i-log" viewBox="0 0 24 24"><path d="M6 3.5h9l3 3V20a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4.5a1 1 0 0 1 1-1z"/><path d="M14.5 3.5V7H18M8 11h7M8 14h7M8 17h5"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 6.3"/><path d="M20 4v7h-7"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></symbol>
+  <symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m4.5 12.5 5 5 10-11"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2.8 19h18.4z"/><path d="M12 9v4M12 16.5v.1"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="i-power" viewBox="0 0 24 24"><path d="M12 3v9"/><path d="M6.2 6.3a8 8 0 1 0 11.6 0"/></symbol>
+  <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 6.5h6l2 2h10v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="i-device" viewBox="0 0 24 24"><rect x="5" y="2.5" width="14" height="19" rx="2.5"/><path d="M10 19h4"/></symbol>
+  <symbol id="i-router" viewBox="0 0 24 24"><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 16.5h.1M12 16.5h.1M17 16.5h.1M12 10V7M8.5 7a5 5 0 0 1 7 0M6 4.5a8.5 8.5 0 0 1 12 0"/></symbol>
+</svg>
+
+<div class="app">
+  <aside class="rail">
+    <div class="brand">
+      <div class="brand-mark"><svg class="ico"><use href="#i-wifi"/></svg></div>
+      <div class="brand-text"><strong>校园网</strong><span>控制台 v4</span></div>
+    </div>
+    <nav class="nav">
+      <button class="nav-item active" data-page="overview"><svg class="ico"><use href="#i-home"/></svg><span>总览</span></button>
+      <button class="nav-item" data-page="network"><svg class="ico"><use href="#i-globe"/></svg><span>网络</span></button>
+      <button class="nav-item" data-page="hotspot"><svg class="ico"><use href="#i-wifi"/></svg><span>热点</span></button>
+      <button class="nav-item" data-page="settings"><svg class="ico"><use href="#i-settings"/></svg><span>设置</span></button>
+      <button class="nav-item" data-page="logs"><svg class="ico"><use href="#i-log"/></svg><span>日志</span></button>
+    </nav>
+    <div class="rail-foot">
+      <div class="daemon-line"><i class="status-dot" id="railDot"></i><span id="railDaemon">检测中</span></div>
+      <div class="rail-sub" id="railSub">正在连接后台</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="titles">
+        <h1 id="pageTitle">总览</h1>
+        <p id="pageSub">一眼看清现在走哪条网、通不通</p>
+      </div>
+      <div class="top-actions">
+        <span class="updated" id="updated">更新于 —</span>
+        <button class="icon-btn" id="refreshBtn" title="立即刷新" aria-label="刷新"><svg class="ico"><use href="#i-refresh"/></svg></button>
+        <button class="icon-btn" id="themeBtn" title="切换深浅色" aria-label="切换主题"><svg class="ico"><use href="#i-moon"/></svg></button>
+      </div>
+    </header>
+
+    <div class="content" id="content">
+      <!-- ================= 总览 ================= -->
+      <section class="page active" id="page-overview">
+        <div class="hero card" id="heroCard">
+          <div class="hero-left">
+            <div class="orb" id="orb"><span class="orb-ring"></span><span class="orb-core"><svg class="ico"><use href="#i-wifi"/></svg></span></div>
+            <div class="hero-copy">
+              <div class="eyebrow">当前网络</div>
+              <h2 id="heroTitle">正在读取…</h2>
+              <div class="hero-sub" id="heroSub">首次采集通常 2 秒内完成</div>
+              <div class="chips" id="heroChips"></div>
+            </div>
+          </div>
+          <div class="hero-right">
+            <div class="hero-hint" id="heroHint">稍等，正在读网卡状态。</div>
+            <div class="hero-actions">
+              <button class="btn primary" data-job="self_heal"><svg class="ico"><use href="#i-zap"/></svg>一键修复</button>
+              <button class="btn" data-job="login">立即登录</button>
+              <button class="btn ghost" data-job="restart_daemon">重启守护</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="stat-grid">
+          <div class="card stat">
+            <div class="stat-top"><span>延迟</span><span class="tag" id="latTag">TCP</span></div>
+            <strong id="latVal">—</strong>
+            <div class="sparkwrap"><svg id="spark" viewBox="0 0 120 36" preserveAspectRatio="none"></svg></div>
+            <small id="latSub">223.5.5.5:53</small>
+          </div>
+          <div class="card stat">
+            <span>近 10 分钟在线率</span>
+            <strong id="onlineRate">—</strong>
+            <small id="onlineSub">采样中</small>
+          </div>
+          <div class="card stat">
+            <span>后台守护</span>
+            <strong id="daemonVal">检测中</strong>
+            <small id="daemonSub">正在确认进程</small>
+          </div>
+          <div class="card stat">
+            <span>认证网关</span>
+            <strong id="gwVal">—</strong>
+            <small id="gwSub">192.168.8.1</small>
+          </div>
+        </div>
+
+        <div class="two-col fill">
+          <div class="card col-card">
+            <div class="card-head"><h3>状态拆解</h3><span class="muted" id="reasonsAt">—</span></div>
+            <div class="evidence" id="evidence"><div class="muted">正在读取…</div></div>
+            <ul class="reasons notes" id="reasons"><li>正在读取…</li></ul>
+          </div>
+          <div class="card col-card">
+            <div class="card-head"><h3>最近发生</h3><span class="muted">来自今日日志</span></div>
+            <ul class="timeline scroll" id="timeline"><li class="muted">暂无记录</li></ul>
+          </div>
+        </div>
+
+        <div class="card footline">
+          <span id="footLine">守护 —</span>
+          <span class="muted" id="footLine2">—</span>
+        </div>
+      </section>
+
+      <!-- ================= 网络 ================= -->
+      <section class="page" id="page-network">
+        <div class="card">
+          <div class="card-head">
+            <div><h3>网线断了怎么办</h3><p class="muted">这是唯一会“自动出手”的地方。你选哪个，后台就只做哪个。</p></div>
+            <span class="pill" id="policyPill">只走有线</span>
+          </div>
+          <div class="choice-grid" id="policyChoices">
+            <button class="choice" data-policy="wired_only">
+              <span class="choice-icon"><svg class="ico"><use href="#i-monitor"/></svg></span>
+              <strong>只走有线</strong>
+              <small>网线一断就断网，绝不连 WiFi。最保守，但和“随时有网”是反的。</small>
+            </button>
+            <button class="choice" data-policy="auto_wifi">
+              <span class="choice-icon"><svg class="ico"><use href="#i-wifi"/></svg></span>
+              <strong>自动连校园 WiFi</strong>
+              <small>网线断了才连校园网 SSID；你手动连的 WiFi 有外网就不动。</small>
+              <span class="choice-badge">推荐</span>
+            </button>
+            <button class="choice" data-policy="dual">
+              <span class="choice-icon"><svg class="ico"><use href="#i-monitor"/></svg></span>
+              <strong>双通道</strong>
+              <small>有线 + 校园 WiFi 同时在线，并自动开热点。带宽不叠加，买的是“断一条不断网”。</small>
+              <span class="choice-badge">特殊</span>
+            </button>
+          </div>
+          <p class="note" id="policyNote">当前：只走有线。网线断了不会自动连 WiFi。</p>
+        </div>
+
+        <div class="card">
+          <div class="row-between">
+            <div><h3>热点保护</h3><p class="muted">给手机热点 / USB 共享用：后台完全不碰无线网卡。本机移动热点守护会自动让开，不用手动开。</p></div>
+            <label class="switch"><input id="freezeSwitch" type="checkbox"><span></span></label>
+          </div>
+          <div class="row-between">
+            <div><h3>尊重我手动连的 WiFi</h3><p class="muted">你连了手机热点或其他 WiFi，程序不抢、不切，只当“外部网络”。只有它自己没外网超过 3 分钟，才会切回校园网兜底。</p></div>
+            <label class="switch"><input id="respectSwitch" type="checkbox"><span></span></label>
+          </div>
+          <div class="row-between">
+            <div><h3>有线优先</h3><p class="muted">有线在线时认证只走有线，不碰 WiFi。这是守护的固定行为。</p></div>
+            <span class="pill ok">始终开启</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h3>现在走哪条</h3><span class="muted" id="routeAt">—</span></div>
+          <div class="table-wrap">
+            <table class="table">
+              <thead><tr><th>接口</th><th>状态</th><th>IP</th><th>跃点</th></tr></thead>
+              <tbody id="routeBody"><tr><td colspan="4" class="muted">读取中…</td></tr></tbody>
+            </table>
+          </div>
+          <div class="muted route-hint" id="routeHint">默认出口按跃点最小选。</div>
+        </div>
+
+        <details class="card advanced">
+          <summary><span>高级：WiFi 扫描 / 出口优先级 / 诊断修复</span><svg class="ico"><use href="#i-chevron"/></svg></summary>
+          <div class="adv-section">
+            <h4>WiFi</h4>
+            <div class="btn-row">
+              <button class="btn" data-job="wifi_scan">扫描附近 WiFi</button>
+              <button class="btn ghost" data-job="wifi_disconnect">断开当前 WiFi</button>
+              <button class="btn ghost" data-action="open-wifi-settings">打开 Windows WiFi 设置</button>
+            </div>
+            <p class="note">连新 WiFi 时如果没保存过密码，先到 Windows 设置里连一次，再回来。</p>
+          </div>
+          <div class="adv-section">
+            <h4>出口优先级（会改系统跃点，管理员权限）</h4>
+            <div class="btn-row">
+              <button class="btn" data-job="set_priority" data-payload='{"mode":"eth"}'>有线优先</button>
+              <button class="btn" data-job="set_priority" data-payload='{"mode":"wifi"}'>无线优先</button>
+              <button class="btn ghost" data-job="restore_metric">还原跃点</button>
+            </div>
+          </div>
+          <div class="adv-section">
+            <h4>诊断与修复</h4>
+            <div class="btn-row">
+              <button class="btn" data-job="diagnose">一键体检</button>
+              <button class="btn" data-job="ping_test">稳定性压测</button>
+              <button class="btn" data-job="flush_dns">清 DNS 缓存</button>
+              <button class="btn" data-job="disable_powersave">关闭网卡节能</button>
+              <button class="btn ghost" data-job="restore_powersave">还原节能设置</button>
+              <button class="btn ghost" data-job="restart_adapter" data-payload='{"name":"WLAN"}'>重启无线网卡</button>
+              <button class="btn ghost" data-job="restart_adapter" data-payload='{"name":"以太网"}'>重启有线网卡</button>
+            </div>
+          </div>
+        </details>
+      </section>
+
+      <!-- ================= 热点 ================= -->
+      <section class="page" id="page-hotspot">
+        <div class="card hs-hero">
+          <div class="hs-copy">
+            <div class="eyebrow">移动热点</div>
+            <h2 id="hsState">读取中…</h2>
+            <p id="hsDesc">正在读取 Windows 热点状态</p>
+          </div>
+          <div class="hs-switch-wrap">
+            <label class="switch xl" id="hsSwitch"><input id="hsToggle" type="checkbox"><span></span></label>
+            <div class="hs-switch-label" id="hsSwitchLabel">—</div>
+          </div>
+        </div>
+
+        <div class="stat-grid">
+          <div class="card stat"><span>热点名称</span><strong id="hsSsid">—</strong><small>平板搜这个</small></div>
+          <div class="card stat"><span>频段</span><strong id="hsBand">—</strong><small>5 GHz 更快</small></div>
+          <div class="card stat"><span>共享出口</span><strong id="hsSrc">—</strong><small>平板走电脑的网</small></div>
+          <div class="card stat"><span>已连设备</span><strong id="hsClients">—</strong><small id="hsClientsSub">—</small></div>
+        </div>
+
+        <div class="two-col hs-main">
+          <div class="card col-card">
+            <div class="card-head"><h3>实时流量</h3><span class="muted" id="hsRateAt">—</span></div>
+            <div class="rate-row">
+              <div><span>下载 ↓</span><strong id="hsRx">—</strong></div>
+              <div><span>上传 ↑</span><strong id="hsTx">—</strong></div>
+            </div>
+            <div class="muted" id="hsToday">今日 ↓ — ↑ —</div>
+            <div class="divider"></div>
+            <div class="devices" id="hsDevices"><span class="muted">暂无设备</span></div>
+          </div>
+          <div class="card col-card">
+            <div class="card-head"><h3>保畅检查</h3><span class="pill" id="hsHealth">—</span></div>
+            <ul class="checklist" id="hsChecks"><li class="muted">读取中…</li></ul>
+            <div class="btn-row">
+              <button class="btn" data-job="hotspot_check">保畅体检</button>
+              <button class="btn primary" data-job="hotspot_boost">一键保畅</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card hs-guide">
+          <div class="card-head"><h3>开热点前先知道</h3><span class="muted">省掉一半来回折腾</span></div>
+          <div class="guide-grid">
+            <div class="guide"><span class="guide-k">会断 WiFi</span><p>开热点会把无线网卡拿去做 AP，当前连着的 WiFi 会断；电脑本身走有线，不受影响。</p></div>
+            <div class="guide"><span class="guide-k">平板连什么</span><p>平板搜你在 Windows 里设置的热点名称，走 5 GHz；连上后用的是电脑的以太网出口。</p></div>
+            <div class="guide"><span class="guide-k">速度看哪里</span><p>平板的速度上限就是这条网线的协商速度，不是热点本身给的带宽。</p></div>
+            <div class="guide"><span class="guide-k">连不上怎么办</span><p>先点「保畅体检」看频段和出口；还不行就去「日志」页看最近几行有没有报错。</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 设置 ================= -->
+      <section class="page" id="page-settings">
+        <form id="settingsForm" autocomplete="off">
+          <div class="card">
+            <div class="card-head"><div><h3>校园网账号</h3><p class="muted">密码用 Windows DPAPI 加密，只能在本机当前用户下解开。</p></div><span class="pill" id="pwdPill">已加密</span></div>
+            <div class="form-grid">
+              <label>学号<input id="fUid" type="text" inputmode="numeric" placeholder="填你自己的学号"></label>
+              <label>密码<input id="fPwd" type="password" placeholder="留空 = 不修改"></label>
+              <label>服务商
+                <select id="fService">
+                  <option value="ctc">中国电信</option>
+                  <option value="cmcc">中国移动</option>
+                  <option value="unicom">中国联通</option>
+                  <option value="default">默认（校园内网）</option>
+                </select>
+              </label>
+            </div>
+            <p class="note" id="pwdNote">已加密保存。想改密码就在这里重输，保存后重启守护生效。</p>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h3>后台守护</h3><span class="muted">改完点「保存并重启」</span></div>
+            <div class="form-grid">
+              <label>检查间隔（秒）<input id="fInterval" type="number" min="10" max="3600" step="5"></label>
+              <label>网线粘滞（秒）<input id="fSticky" type="number" min="0" max="600" step="10"></label>
+              <label>日志保留（天）<input id="fKeep" type="number" min="1" max="365" step="1"></label>
+            </div>
+            <div class="row-between compact">
+              <div><h3>开机自动启动守护</h3><p class="muted">计划任务「校园网自动登录」开机拉起，断网自动恢复。</p></div>
+              <label class="switch"><input id="fTaskAuto" type="checkbox"><span></span></label>
+            </div>
+            <div class="row-between compact">
+              <div><h3>开机自动启动控制台</h3><p class="muted">开机后缩到托盘，不弹窗。只是界面，不影响守护。</p></div>
+              <label class="switch"><input id="fTrayAuto" type="checkbox"><span></span></label>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h3>网络策略</h3><span class="muted">和「网络」页是同一组开关</span></div>
+            <div class="row-between compact">
+              <div><h3>有线断了自动连校园 WiFi</h3><p class="muted">只连你配置的校园网 SSID，不连别的。</p></div>
+              <label class="switch"><input id="fWifiAuto" type="checkbox"><span></span></label>
+            </div>
+            <div class="row-between compact">
+              <div><h3>热点保护</h3><p class="muted">后台完全不碰无线。开热点时建议打开。</p></div>
+              <label class="switch"><input id="fFreeze" type="checkbox"><span></span></label>
+            </div>
+            <div class="row-between compact">
+              <div><h3>尊重手动连接</h3><p class="muted">你连了手机热点等非校园网，程序不抢；它自己没外网超过 3 分钟才兜底。</p></div>
+              <label class="switch"><input id="fRespect" type="checkbox"><span></span></label>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h3>外观</h3><span class="muted">立即生效</span></div>
+            <div class="form-grid">
+              <label>主题
+                <select id="fTheme">
+                  <option value="dark">深色</option>
+                  <option value="light">浅色</option>
+                </select>
+              </label>
+            </div>
+          </div>
+
+          <div class="savebar">
+            <button type="button" class="btn" id="saveOnly">仅保存</button>
+            <button type="button" class="btn primary" id="saveRestart">保存并重启守护</button>
+          </div>
+        </form>
+
+        <div class="card">
+          <div class="card-head"><h3>备份与回退</h3><span class="muted">改坏了还能回来</span></div>
+          <div class="btn-row">
+            <button class="btn" data-job="restore_metric">还原跃点</button>
+            <button class="btn" data-job="restore_powersave">还原节能设置</button>
+            <button class="btn ghost" data-action="open-backup">打开配置备份目录</button>
+            <button class="btn ghost" data-action="copy-diag">复制诊断信息</button>
+            <button class="btn ghost" data-action="open-old-panel">打开旧版面板（回退）</button>
+          </div>
+        </div>
+
+        <div class="card about">
+          <div><strong>校园网控制台 v4</strong><span class="muted">  ·  WebView2 界面 + Python 后台</span></div>
+          <p class="muted">后台守护与旧版共用同一份 config.ini 和 auto_login.py；新版只换了界面层，认证逻辑没动。</p>
+        </div>
+      </section>
+
+      <!-- ================= 日志 ================= -->
+      <section class="page" id="page-logs">
+        <div class="card log-toolbar">
+          <div class="log-tools">
+            <label class="inline">日期<select id="logDate"></select></label>
+            <label class="check"><input id="logFollow" type="checkbox" checked><span></span>自动跟随</label>
+          </div>
+          <div class="btn-row">
+            <button class="btn" id="logRefresh">刷新</button>
+            <button class="btn ghost" data-action="open-logs">打开日志目录</button>
+            <button class="btn ghost" data-action="copy-log">复制当前日志</button>
+          </div>
+        </div>
+        <div class="card log-card"><pre id="logView" class="logview">读取中…</pre></div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<div class="toasts" id="toasts"></div>
+
+<div class="jobbar hidden" id="jobbar">
+  <div class="jobbar-head">
+    <span class="spinner" id="jobSpinner"></span>
+    <strong id="jobTitle">任务</strong>
+    <span class="job-state" id="jobState">进行中</span>
+    <button class="icon-btn tiny" id="jobExpand" title="查看输出"><svg class="ico"><use href="#i-chevron"/></svg></button>
+    <button class="icon-btn tiny" id="jobClose" title="收起"><svg class="ico"><use href="#i-x"/></svg></button>
+  </div>
+  <div class="jobbar-line" id="jobLine">准备中…</div>
+</div>
+
+<dialog id="modal" class="modal">
+  <div class="modal-head"><h3 id="modalTitle">提示</h3><button class="icon-btn tiny" id="modalX"><svg class="ico"><use href="#i-x"/></svg></button></div>
+  <div class="modal-body" id="modalBody"></div>
+  <div class="modal-actions" id="modalActions"></div>
+</dialog>
+
+<script src="app.js"></script>
+</body>
+</html>

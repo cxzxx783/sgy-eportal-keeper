@@ -1,0 +1,38 @@
+# ---- 本地配置（含学号与密码，绝不入库）----
+config.ini
+*.bak
+*.bak_*
+
+# ---- 运行产物 ----
+logs/
+wake.flag
+stability.json
+hs_traffic.json
+metric_backup.json
+powersave_backup.json
+circuit_breaker.json
+config_backups/
+_backup_*/
+_backup_*
+_archive_*/
+_archive_*
+.autostart_migrated
+_v4err.txt
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+
+# ---- 打包 ----
+dist/
+build/
+*.egg-info/
+
+# ---- 编辑器 / 系统 ----
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
