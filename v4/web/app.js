@@ -848,7 +848,7 @@ async function choosePolicy(mode) {
     return;
   }
   const body = mode === 'auto_wifi'
-    ? '<p>网线断了，后台会自动连你配置的校园网 WiFi（<b>config.ini 里的 wifi_ssid</b>）。</p><p>它只连你填的那几个 SSID；你手动连了手机热点等别的 WiFi，它仍然不动。</p><p>切换会重启守护，约 2~4 秒不能上网。</p>'
+    ? '<p>网线断了，后台会自动连你配置的校园网 WiFi（<b>sgySnet</b>）。</p><p>它只连校园网 SSID；你手动连了手机热点等别的 WiFi，它仍然不动。</p><p>切换会重启守护，约 2~4 秒不能上网。</p>'
     : '<p>网线断了就断网，后台不会连任何 WiFi。最不容易误抢你正在用的网络。</p><p>切换会重启守护，约 2~4 秒不能上网。</p>';
   const ok = await confirmDialog(mode === 'auto_wifi' ? '开启自动连校园 WiFi？' : '改成只走有线？', body,
     mode === 'auto_wifi' ? '开启' : '确定');
@@ -896,9 +896,10 @@ let _pollTimer = null;
 function pollTick() {
   clearTimeout(_pollTimer);
   // 窗口在托盘里 / 页面不可见时，数据没人看，2 秒一次纯属浪费；
-  // 放慢到 10 秒。重新显示时 focus 事件会立刻补一次。
+  // 放慢到 30 秒（后端 120 秒无请求才判黑屏，这里留够余量）。
+  // 重新显示时 focus 事件会立刻补一次。
   const slow = !!(state.snap && state.snap.hidden) || document.hidden;
-  const delay = slow ? 10000 : 2000;
+  const delay = slow ? 30000 : 2000;
   _pollTimer = setTimeout(async () => {
     try { await poll(); } catch (e) { /* ignore */ }
     pollTick();

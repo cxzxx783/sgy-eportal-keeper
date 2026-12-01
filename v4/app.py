@@ -31,7 +31,7 @@ WEB = BASE / "web" / "index.html"
 ASSETS = BASE / "assets"
 LOG = BASE / "logs" / "v4_panel.log"
 ICON_ICO = ASSETS / "icon.ico"
-VERSION = "4.0.1"
+VERSION = "4.0.2"
 
 # 界面自愈：页面每 2 秒（隐藏时 10 秒）调一次 snapshot，等于天然心跳。
 # 超过 HEARTBEAT_TIMEOUT 秒一次请求都没有，说明 WebView2 渲染进程已死（黑框），
@@ -316,8 +316,24 @@ class Api:
 
 
 # ---------------------------------------------------------------- 外壳
+def idle_exit_minutes() -> float:
+    """读 config.ini [ui] idle_exit_min：面板缩进托盘多少分钟后自动退出。
+
+    默认 0（不退出）。面板进程 + WebView2 常驻约 270MB，机器吃紧就设成 30，
+    缩托盘半小时后它自己退，认证守护不受影响，双击启动器随时回来。
+    """
+    try:
+        import configparser
+
+        cp = configparser.ConfigParser(interpolation=None)
+        cp.read(BASE.parent / "config.ini", encoding="utf-8")
+        return max(0.0, float(cp.get("ui", "idle_exit_min", fallback=0) or 0))
+    except Exception:
+        return 0.0
+
+
 class ConsoleApp:
-    def __init__(self, start_hidden: bool = False):
+    def __init__(self, start_hidden: bool = False, idle_exit: float | None = None):
         self.start_hidden = start_hidden
         self.service = Service()
         self._service = self.service          # 兼容内部引用，避免 js_api 递归暴露
@@ -328,6 +344,8 @@ class ConsoleApp:
         self._fitted = False
         self._theme = "dark"
         self._last_beat = time.monotonic()
+        self._hidden_since = 0.0
+        self._idle_exit = idle_exit_minutes() if idle_exit is None else max(0.0, idle_exit)
 
     # ---- 界面心跳
     def beat(self) -> None:
@@ -340,6 +358,12 @@ class ConsoleApp:
                 time.sleep(10)
                 if self._quitting:
                     return
+                if self._idle_exit and self._hidden_since:
+                    idle = (time.monotonic() - self._hidden_since) / 60
+                    if idle >= self._idle_exit:
+                        log(f"面板已缩在托盘 {idle:.0f} 分钟，按 ui.idle_exit_min={self._idle_exit:g} 退出，认证守护照常跑")
+                        self.quit()
+                        return
                 gap = time.monotonic() - self._last_beat
                 if gap < HEARTBEAT_TIMEOUT:
                     continue
@@ -464,6 +488,7 @@ class ConsoleApp:
             except Exception:
                 pass
             self._service.set_hidden(False)
+            self._hidden_since = 0.0
             hwnd = _find_hwnd()
             if hwnd:
                 _u32.ShowWindow(hwnd, 9)
@@ -475,6 +500,8 @@ class ConsoleApp:
         try:
             self.window.hide()
             self._service.set_hidden(True)
+            if not self._hidden_since:
+                self._hidden_since = time.monotonic()
         except Exception as e:
             log(f"hide 失败：{e}")
 
@@ -561,6 +588,13 @@ def main(argv: list[str] | None = None) -> int:
     if delay:
         time.sleep(delay)
 
+    idle_exit = None
+    if "--idle-exit" in argv:
+        try:
+            idle_exit = max(0.0, float(argv[argv.index("--idle-exit") + 1]))
+        except (IndexError, ValueError):
+            idle_exit = None
+
     lock = acquire_lock()
     if lock is not None:
         pass
@@ -580,7 +614,7 @@ def main(argv: list[str] | None = None) -> int:
             return 0
 
     migrate_autostart()
-    app = ConsoleApp(start_hidden=start_hidden)
+    app = ConsoleApp(start_hidden=start_hidden, idle_exit=idle_exit)
     try:
         app.run()
     except Exception:
