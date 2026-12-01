@@ -103,7 +103,7 @@ _MASK_RULES: list[tuple[str, str]] = []
 
 
 def mask_account(s: str) -> str:
-    """10 位学号 -> 2528***138"""
+    """10 位学号 -> 2024***567"""
     n = len(s)
     if n <= 3:
         return "*" * n
