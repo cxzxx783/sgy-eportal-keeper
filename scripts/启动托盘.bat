@@ -6,5 +6,6 @@ if not exist ".venv\Scripts\pythonw.exe" (
     pause >nul
     exit /b 1
 )
-start "" ".venv\Scripts\pythonw.exe" "校园网控制台.py" --tray
+rem 用 launch.py 这个纯英文入口启动：.bat 里不出现中文路径，就不会被 cmd 的代码页解析坏
+start "" ".venv\Scripts\pythonw.exe" "launch.py" --tray
 exit /b 0

@@ -31,7 +31,14 @@ WEB = BASE / "web" / "index.html"
 ASSETS = BASE / "assets"
 LOG = BASE / "logs" / "v4_panel.log"
 ICON_ICO = ASSETS / "icon.ico"
-VERSION = "4.0.0"
+VERSION = "4.0.1"
+
+# 界面自愈：页面每 2 秒（隐藏时 10 秒）调一次 snapshot，等于天然心跳。
+# 超过 HEARTBEAT_TIMEOUT 秒一次请求都没有，说明 WebView2 渲染进程已死（黑框），
+# 此时原地重启一个新实例——这就是「点开是个黑框」的兜底。
+HEARTBEAT_TIMEOUT = 120
+HEARTBEAT_GRACE = 40          # 启动阶段页面还没跑起来，先给足时间
+RESTART_DELAY = 4             # 新实例等旧实例放掉互斥再起
 
 _u32 = ctypes.WinDLL("user32", use_last_error=True)
 _k32 = ctypes.WinDLL("kernel32", use_last_error=True)
@@ -198,6 +205,7 @@ class Api:
 
     # 数据
     def snapshot(self):
+        self._app.beat()
         t0 = time.time()
         data = self._service.snapshot()
         cost = time.time() - t0
@@ -319,6 +327,45 @@ class ConsoleApp:
         self._notified_tray = False
         self._fitted = False
         self._theme = "dark"
+        self._last_beat = time.monotonic()
+
+    # ---- 界面心跳
+    def beat(self) -> None:
+        self._last_beat = time.monotonic()
+
+    def _start_render_watchdog(self) -> None:
+        def loop():
+            time.sleep(HEARTBEAT_GRACE)
+            while not self._quitting:
+                time.sleep(10)
+                if self._quitting:
+                    return
+                gap = time.monotonic() - self._last_beat
+                if gap < HEARTBEAT_TIMEOUT:
+                    continue
+                log(f"界面 {int(gap)} 秒没有任何响应，判定黑屏，自动重启面板")
+                self._restart_panel()
+                return
+
+        threading.Thread(target=loop, daemon=True, name="render-watchdog").start()
+
+    def _restart_panel(self) -> None:
+        entry = BASE.parent / "校园网控制台.py"
+        args = [sys.executable, str(entry)]
+        if self.start_hidden:
+            args.append("--tray")
+        args += ["--delay", str(RESTART_DELAY)]
+        try:
+            subprocess.Popen(
+                args,
+                cwd=str(entry.parent),
+                creationflags=getattr(subprocess, "DETACHED_PROCESS", 0),
+                close_fds=True,
+            )
+            log("新实例已拉起，本进程退出")
+        except Exception as e:
+            log(f"自动重启失败：{e}")
+        os._exit(0)
 
     # ---- 托盘
     def _tray_image(self):
@@ -476,6 +523,7 @@ class ConsoleApp:
         self.window.events.loaded += self._on_loaded
         self.window.events.closing += self._on_closing
         self._start_tray()
+        self._start_render_watchdog()
         webview.start(gui="edgechromium", debug=False, private_mode=True,
                       icon=str(ICON_ICO) if ICON_ICO.exists() else None)
 
@@ -500,16 +548,36 @@ def migrate_autostart() -> None:
 def main(argv: list[str] | None = None) -> int:
     argv = list(argv or sys.argv[1:])
     start_hidden = "--tray" in argv
+    # 可以先等一会儿再启动（自愈重启时给旧实例留出退出时间）
     sys.excepthook = _log_exc
     threading.excepthook = lambda a: _log_exc(a.exc_type, a.exc_value, a.exc_traceback)
 
+    delay = 0.0
+    if "--delay" in argv:
+        try:
+            delay = max(0.0, min(30.0, float(argv[argv.index("--delay") + 1])))
+        except (IndexError, ValueError):
+            delay = 0.0
+    if delay:
+        time.sleep(delay)
+
     lock = acquire_lock()
-    if lock is None:
-        if activate_existing():
-            log("已有实例，已拉到前台")
-        else:
-            log("已有实例，但没找到窗口（可能在托盘）")
+    if lock is not None:
+        pass
+    elif activate_existing():
+        log("已有实例，已拉到前台")
         return 0
+    else:
+        # 找不到窗口：多半是上一个实例正在退出，等它放掉互斥再接管
+        for _ in range(24):
+            time.sleep(0.5)
+            lock = acquire_lock()
+            if lock is not None:
+                log("旧实例已退出，接管启动")
+                break
+        if lock is None:
+            log("已有实例，但没找到窗口（可能在托盘）")
+            return 0
 
     migrate_autostart()
     app = ConsoleApp(start_hidden=start_hidden)
