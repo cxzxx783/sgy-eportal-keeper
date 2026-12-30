@@ -1,10 +1,12 @@
 # sgy-eportal-keeper
 
-[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](LICENSE)
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg?style=flat)](LICENSE)
 
 > 给深信服 ePortal 校园网用的自动认证 + 保活工具，Windows 桌面版。
 > 中文名：守夜人。名字说的就是它干的事——你不在的时候替你守着那条网线。
 > 主要适配：苏州工业职业技术学院（`sgy` 预设）。其他用 ePortal 的学校填自己的参数也能用。
+
+[适配学校](#已实测适配的学校) · [功能](#功能) · [快速开始](#快速开始) · [配置](#配置里必须填的五项) · [已知限制](#已知限制) · [许可证](#许可证)
 
 浏览器认证一遍，网一断就得重新登录，教室、宿舍、插拔网线、电脑睡眠醒来，全靠手动点。这个程序做的事很单一：**检测到没认证，就用你自己的账号自动认证一遍；认证过了就安静待着，不刷请求。**
 
@@ -76,7 +78,7 @@
 
 ---
 
-## 配置里必须填的四项
+## 配置里必须填的五项
 
 | 项 | 在哪 | 说明 |
 |---|---|---|
@@ -154,7 +156,7 @@ idle_exit_min = 30
 ## 目录结构
 
 ```
-eportal-keeper/
+sgy-eportal-keeper/
 ├─ auto_login.py         认证与守护的核心（命令行也能单独跑）
 ├─ 校园网控制台.py        主程序入口（v4 面板）
 ├─ launch.py              纯英文名的启动垫片，给 .bat 用（避免 cmd 代码页解析中文出错）
@@ -195,6 +197,6 @@ python auto_login.py --encrypt    把明文密码转成 enc: 串
 
 提 issue 前先看 [docs/常见问题.md](docs/常见问题.md)。贴日志请确认学号已打码（本程序会自动打，但你自己复制粘贴时留意）。
 
-## License
+## 许可证
 
 [MITNC-1.0](LICENSE)（MIT + No Claude，注：`NC` 指 **No Claude** 而非非商业限制——除 Anthropic/Claude 及其关联方外，其他人仍按 MIT 同等自由使用/修改/商用；完整条款见 [LICENSE](LICENSE)）。
