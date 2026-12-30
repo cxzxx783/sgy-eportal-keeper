@@ -1,5 +1,7 @@
 # sgy-eportal-keeper
 
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](LICENSE)
+
 > 给深信服 ePortal 校园网用的自动认证 + 保活工具，Windows 桌面版。
 > 中文名：守夜人。名字说的就是它干的事——你不在的时候替你守着那条网线。
 > 主要适配：苏州工业职业技术学院（`sgy` 预设）。其他用 ePortal 的学校填自己的参数也能用。
@@ -195,4 +197,4 @@ python auto_login.py --encrypt    把明文密码转成 enc: 串
 
 ## License
 
-MIT，见 [LICENSE](LICENSE)。
+[MITNC-1.0](LICENSE)（MIT + No Claude，注：`NC` 指 **No Claude** 而非非商业限制——除 Anthropic/Claude 及其关联方外，其他人仍按 MIT 同等自由使用/修改/商用；完整条款见 [LICENSE](LICENSE)）。
